@@ -1,0 +1,17 @@
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+
+    api project(":core")
+
+    api 'com.jgoodies:forms:1.2.1'
+    implementation 'org.slf4j:slf4j-simple:1.7.36'
+    implementation('org.slf4j:slf4j-api:1.7.36')
+    implementation 'org.swinglabs.swingx:swingx-all:1.6.5-1'
+}
+
+test {
+    useJUnitPlatform()
+}

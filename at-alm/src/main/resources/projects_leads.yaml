@@ -1,0 +1,39 @@
+data:
+ - manager: employee$109562
+   managerName: malofeevev
+   taskCreationMode: 0 # 0 - создаются и эпик и задачи / 1 - создается толбько Эпик (wf ДРОБС) / 2 - только задачи, 3 - отключено
+   projects:
+     - 8304; employee$109562
+     - 54149; employee$109562
+#################################
+
+data2:
+  - manager: employee$109562
+    #managerName: vasya
+    projects:
+      - id: 8304
+        atAlmProjectUUID: PMprojects$1
+        atLead: employee$109562
+        bankId:
+    #    ftProjectUUID: PMprojects$1
+    #    ftLead: employee$109562
+
+      - id: 300
+        atProjectUUID: PMprojects$1
+        atLead: employee$109562
+        ftProjectUUID: PMprojects$1
+        ftLead: employee$109562
+
+#Метки: ОПК CRM  100902 PMtags$15030846
+#        КК ОПК 100461 PMtags$5611064
+#       спр / РКК 2.0 101248  Mtags$34366130 PMtags$34366130
+#       шерлок  #   //"PMsystem":[{"UUID":"GMdirectory$11426524","title":"Информационная система \"Шерлок\"","metaClass":"GMdirectory$PMndmDsit"}]
+# ИЗ АБС ctg20882$188783	100571 ИЗ учетных систем back-office https://alm.headoffice.psbank.local/sd/operator/#uuid:PMtags$7019047
+
+# PSBC PMtags$154752326
+# [100416] New Collection System, PMtags$8189261
+# тезис GMdirectory$11426019
+# СМБ ctg20882$188446 - микросервисы МСБ
+
+#СМ ГОЗ ctg20882$189047   PMtags$4348821
+# ЛКИ : "ctg20882$192651",

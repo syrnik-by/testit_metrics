@@ -1,0 +1,15 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(":core")
+}
+
+application {
+    mainClass = 'ru.psb.testit.metrics.Main'
+}
+
+test {
+    useJUnitPlatform()
+}

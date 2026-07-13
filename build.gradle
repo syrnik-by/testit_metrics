@@ -1,0 +1,149 @@
+plugins {
+    id 'com.diffplug.spotless' version "6.3.0" apply false
+    id "com.github.johnrengelman.shadow" version "7.1.0" apply false
+    id 'maven-publish'
+}
+
+ext {
+    // repository
+    MVN_USER = System.getenv("MVN_USER")
+    MVN_PASS = System.getenv("MVN_PASS")
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'com.diffplug.spotless'
+    apply plugin: 'maven-publish'
+
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+    compileJava.options.encoding = 'UTF-8'
+
+    group 'ru.psb.testit.report-builder'
+    version version
+    spotless {
+        java {
+            target fileTree('.') {
+                include '**/*.java'
+                exclude '**/build/**', '**/build-*/**'
+            }
+            toggleOffOn()
+            palantirJavaFormat()
+
+            removeUnusedImports()
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
+    }
+
+    test {
+        useJUnitPlatform() {
+            excludeTags 'integration'
+        }
+        doFirst {
+            jvmArgs += ['-Xms4096m', '-Xmx4096m']
+        }
+    }
+
+    tasks.register("integrationTest", Test) {
+        useJUnitPlatform() {
+            includeTags 'integration'
+        }
+    }
+
+    //NOTE добавление директории, как ресурса
+    sourceSets {
+        //только для core оставить
+        main {
+            resources {
+                srcDirs += "${rootProject.rootDir}/properties/main"
+            }
+        }
+    }
+
+    sourceSets {
+        test {
+            resources {
+                srcDirs += "${rootProject.rootDir}/properties/test"
+            }
+        }
+    }
+
+    dependencies {
+        implementation "org.projectlombok:lombok:${lombokVersion}"
+        annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+        testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+
+        // JUnit && logs
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.8.2'
+        implementation 'org.slf4j:slf4j-simple:1.7.36'
+        implementation('org.slf4j:slf4j-api:1.7.36')
+    }
+    jar {
+        manifest {
+            attributes(
+                    'Main-Class': 'ru.psb.testit.metrics.Main'
+            )
+        }
+    }
+
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                from components.java
+            }
+        }
+        repositories {
+            maven {
+                url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+                credentials {
+                    username = MVN_USER
+                    password = MVN_PASS
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            url atMavenGroupUrl
+        }
+
+        maven {
+            url mvnProxyUrl
+        }
+    }
+
+    tasks.register("createIcon") {
+        group = 'build'
+        doLast {
+            List<String> sample = ['[Desktop Entry]', 'Type=Application', 'NoDisplay=false',
+                                   "Exec=java -Djavax.net.ssl.trustStore=jssecacerts -jar ${shadowJar.archiveFileName.get()}", 'Hidden=false',
+                                   'Terminal=true', 'StartupNotify=false'] as String[]
+
+            File extraFolder = new File("${project.buildDir}/libs")
+            if (!extraFolder.exists()) {
+                extraFolder.mkdirs()
+            }
+            new File("${project.buildDir}/libs/${shadowJar.archiveFileName.get().replace(".jar", "")}.desktop").text = sample.join("\n")
+        }
+    }
+
+    tasks.register('assembleArtifact', Zip) {
+        group = 'build'
+        description = 'Финальная сборка продукта: ZIP дистрибутив для публикации'
+        dependsOn 'createIcon', "shadowJar"
+        archiveBaseName = shadowJar.archiveFileName.get().replace(".jar", "")
+        archiveVersion = "3.2"
+        destinationDirectory = project.buildDir
+
+        from(project.buildDir.toPath().resolve("libs"))
+        //нужны jssecacerts в jdk
+        from(new File(System.getenv("JAVA_HOME").concat("/lib/security"))) {
+            include 'jssecacerts'
+        }
+        duplicatesStrategy = "FAIL"
+        doLast {
+            println("Архив создан в ${project.buildDir}")
+        }
+    }
+}

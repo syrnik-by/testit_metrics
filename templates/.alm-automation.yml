@@ -1,0 +1,61 @@
+variables:
+  #Переменные для запуска генерации задач
+  ACTION:
+    value: "generation"
+    options:
+      - 'generation'
+      - 'processing'
+    description: "Выбор действия"
+
+  TEST_IT_TOKEN:
+    value: ""
+    description: "ТМС токен (см. https://tsit-app1/user-profile)"
+
+  AT_LEAD:
+    value: "employee$109562"
+    description: "UUID сотрудника на которого будут назначены задачи"
+
+  PROJECT_TAG:
+    value: "PMtags$154752326"
+    description: "Добавляемая метка в тест-кейс"
+
+  NPR_PROJECT:
+    value: "PMprojects$21929402"
+    description: "UUID Проекта NPR, в котором создаются задачи."
+
+  TEST_IT_PROJECT_ID:
+    value: ""
+    description: "ID или UUID проекта в ТМС"
+
+  NPR_TEST_KEY:
+    value: ""
+    description: "Временное поле для токена NPR, потом будет в vault"
+
+  MAX_TASKS_PER_LEAD:
+    value: "2"
+    description: "Число создаваемых задач"
+
+  DAYS_WITHIN:
+    value: "30"
+    description: "Число дней, в течении которых ожидается что тест-кейсы были обновлены"
+
+  #TODO если переводить в компоненту без привязки к коду проекта
+  #GIT_STRATEGY: none
+
+alm-generation:
+  stage: reporting
+  extends:
+    - .runner_template
+  rules:
+    - if: $TEST_IT_PROJECT_ID!="" && $ACTION == "generation"
+  script:
+    - gradle atTaskCreation
+
+alm-processing:
+  stage: reporting
+  extends:
+    - .runner_template
+  rules:
+    - if: $TEST_IT_PROJECT_ID!="" && $ACTION == "processing"
+  script:
+    - gradle atTaskProcess

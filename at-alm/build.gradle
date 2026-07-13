@@ -1,0 +1,101 @@
+plugins {
+    id 'application'
+    //id "com.github.johnrengelman.shadow"
+}
+
+sourceCompatibility = JavaVersion.VERSION_17
+targetCompatibility = JavaVersion.VERSION_17
+dependencies {
+    implementation project(":core")
+    implementation project(":naumen-api")
+   // implementation project(":core-ui")
+    compileOnly "org.projectlombok:lombok:${lombokVersion}"
+    testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
+    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    testImplementation 'org.junit-pioneer:junit-pioneer:1.5.0'
+
+    implementation 'org.mapstruct:mapstruct:1.4.1.Final'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.4.1.Final'
+    implementation 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+}
+
+test {
+    useJUnitPlatform()
+}
+//
+//application {
+//    // Define the main class for the application.
+//    mainClass = "ru.psb.at_integration.TaskGeneration"
+//}
+
+//shadowJar{
+//    archiveVersion.set(rootProject.getVersion())
+//    archiveFileName = "at-alm.jar"
+//}
+
+//К передаче пока нужны соотв uuid объектов Наумен
+
+task atTaskCreation(type: JavaExec) {
+    jvmArgs = ["-Djavax.net.ssl.trustStore=$rootProject.rootDir/jssecacerts", '-Dconsole.encoding=UTF-8']
+
+    description = 'Запуск генерации Задач на АТ'
+    group = 'help'
+   // dependsOn loadProperties, updateTestitProperties, updateQaServiceVariables
+    classpath = sourceSets.test.runtimeClasspath //test так как testit проперти там лежат (можно и main)
+    main = "ru.psb.at_integration.TaskGeneration"
+
+    //настройки пропертей
+    doFirst {
+        //TODO задать токены
+        environment("NPR_TEST_KEY", "f386b863-e232-4939-88dc-abf824365a49")
+
+        //тянется также из testit пропертей (privateToken / ? проверить)? как обычно подключается адаптер
+        environment("TMS_PRIVATE_TOKEN", "")
+
+        environment("MAX_TASKS_PER_LEAD", "1") //число задач
+        environment("CREATION_MODE", "0") //режим
+    }
+
+    // UUID к заполнению
+    // Конфиг должен где-то хранится, пока напрямую передается UUID.
+    var atLead = "employee\$109562"; //Исполнитель в задачах на АТ
+    var nprProject ="PMprojects\$21929402" //тестовый проект.  Проект NPR, в котором создаются задачи.  PMprojects$920015 - attdd
+    var testItProject = "8304" //8304 //300
+    var daysWhenUpdated = "30" //дней в течении которых ожидается что тест-кейсы были обновлены //мб получать из
+    var bankProjectTag = "PMtags\$154752326" //тэг проекта
+
+    //другие параметры для задачи //TODO
+    var psbSystem = "" //ctg20882$18844  //[jira] Проект банка (ИЗ):
+    var PMsystem = "" //GMdirectory$11426019 // [ПСБ] Система:
+    args = [atLead, nprProject, testItProject, daysWhenUpdated, bankProjectTag];
+}
+
+task atTaskProcess(type: JavaExec) {
+    jvmArgs = ["-Djavax.net.ssl.trustStore=$rootProject.rootDir/jssecacerts", '-Dconsole.encoding=UTF-8']
+
+    description = 'Процессинг Задач АТ (закрытие / оповещение о отсутствии работ в течении x дней)'
+    group = 'help'
+    // dependsOn loadProperties, updateTestitProperties, updateQaServiceVariables
+    classpath = sourceSets.test.runtimeClasspath //test так как testit проперти там лежат (можно и main)
+    main = "ru.psb.at_integration.TaskProcessing"
+
+    doFirst {
+        //TODO задать токены
+        environment("NPR_TEST_KEY", "f386b863-e232-4939-88dc-abf824365a49")
+
+        //тянется также из testit пропертей (privateToken / ? проверить)? как обычно подключается адаптер
+        environment("TMS_PRIVATE_TOKEN", "")
+    }
+
+    // UUID к заполнению
+    // Конфиг должен где-то хранится, пока напрямую передается UUID.
+    var testItProject = "8304" //8304 //300
+    var daysWhenUpdated = "30" //дней в течении которых ожидается что тест-кейсы были обновлены //мб получать из
+
+    var task = "GMtask"
+    var proj = "PMheadProj"
+    var tags = "PMtags"
+
+    args = [testItProject, daysWhenUpdated, task, proj, tags];
+}

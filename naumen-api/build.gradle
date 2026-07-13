@@ -1,0 +1,45 @@
+plugins {
+    id 'java'
+    id 'java-library'
+    id 'application'
+    id "com.github.johnrengelman.shadow"
+}
+
+group = 'ru.psb.core_base'
+version = '1.2.4-SNAPSHOT'
+
+dependencies {
+    implementation 'org.fusesource.jansi:jansi:2.4.0'
+    api 'com.opencsv:opencsv:5.5.2'
+    implementation ("org.jsoup:jsoup:1.14.3")
+    compileOnly "org.projectlombok:lombok:${lombokVersion}"
+    testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
+    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    api "com.konghq:unirest-objectmapper-jackson:${unirestVersion}"
+    api "com.konghq:unirest-java:${unirestVersion}"
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.junit-pioneer:junit-pioneer:1.5.0'
+
+    implementation 'org.mapstruct:mapstruct:1.4.1.Final'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.4.1.Final'
+    implementation 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+   // testImplementation project(":core")
+    implementation project(":core-ui")
+
+    implementation 'org.codehaus.janino:janino:3.1.6'
+    api 'com.jayway.jsonpath:json-path:2.6.0'
+}
+
+application {
+    // Define the main class for the application.
+    mainClass = 'ru.psb.naumen.CopyTaskUI'
+}
+
+test {
+    useJUnitPlatform()
+}
+shadowJar{
+    archiveVersion.set(rootProject.getVersion())
+    archiveFileName = "copy-task.jar"
+}

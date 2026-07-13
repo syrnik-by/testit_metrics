@@ -1,0 +1,94 @@
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dfile.encoding=UTF-8"
+  DISABLE_HOOKS_COPY: "true"
+  COMPUTE_VERSION: "TEMPORARY_VERSION-$CI_COMMIT_SHORT_SHA"
+  TEMPORARY_VERSION: "${COMPUTE_VERSION}"
+  DOCKER_AUTH_CONFIG: |
+    {
+      "auths": {
+        "nexus-internal:6003": {
+          "auth": "dG1wX2RvY2tlci1jdXN0b20tYXQtdXNlci1yb2xlOlRzZGhoNjNuYw=="
+        }
+      }
+    }
+
+  VAULT_ADDR:                     https://devops-hcv.headoffice.psbank.local:8200
+  VAULT_ROLE:                     ahcode-automated-testing-technology #ahcode-dbokb
+  appsechub_dev_platform:         gradle
+  appsechub_appcode:              devops-att-libraries #devops-att-${CI_PROJECT_NAME}
+  appsechub_codebase:             ${CI_PROJECT_URL};f/ATTDD-1278565-appsechub;;/; #https://ahcode.headoffice.psbank.local/psb/corporate/rbp/$CI_PROJECT_NAME.git;$CI_COMMIT_REF_NAME;;/;backend_$CI_PROJECT_NAME
+  appsechub_url:                  "https://appsechub.headoffice.psbank.local:8443/"
+  appsechub_token:                $token_appsechub
+  FORTIFY_URL:                    "https://fortify-ssc-app:8443/ssc/" #https://fortify.headoffice.psbank.local:8443/ssc/"
+
+  API_VAULT_ROLE: "ahcode-psb-systems-cicd"
+  API_VAULT_HOST_URL: "https://devops-hcv.headoffice.psbank.local:8200"
+  API_VAULT_SECRET_NAME: "token_for_slice"
+  API_VAULT_SECRET_PATH: "v1/psb-systems-cicd/data/automation/tools/docker-role"
+  API_VAULT_AUTH_URL: "v1/auth/ahcode-psb-systems-cicd/login"
+
+image: nexus-internal:6003/usmpo/oassok/build-base-infra-images/automated-testing/jdk:0.0.1-80858116
+
+stages:
+  - prepare
+  - verify
+  - reporting
+
+# *************************************** appsechub
+include:
+  - component: "ahcode.headoffice.psbank.local/psb-share/psb-systems-cicd/templates/components/appsechub/scaner@3.0.3"
+    inputs:
+      stage: verify
+      type-scan: fortify
+      appcode_pr_name: devops-att-libraries
+      appsechub_runner: kaniko
+      vault_secret: automated-testing-technology/tokens
+      vault_token_ahcode: ahcode_deploy_token_appsechub #(по умолчанию ahcode_deploy_token_appsechub)
+      vault_token_appsechub: token_appsechub #- token_appsechubимя токена для работы с appsechub (по умолчанию token_appsechub)
+      vault_token_fortify: fortify #(по умолчанию fortify)
+      vault_token_ahcode_api: ahcode_access_token
+      appsechub_appIds: "148"
+      platform: gradle
+      run_if: "f/ATTDD-1278565-appsechub"
+      run_when: "manual"
+
+# *************************************** NPR
+  - 'templates/.alm-automation.yml'
+
+# *************************************** templates
+.runner_template:
+  tags:
+    - kaniko
+
+.verify_template:
+  extends:
+    - .runner_template
+  stage: prepare
+  only:
+    - merge_request
+
+# *************************************** build
+
+build:
+  stage: prepare
+  extends:
+    - .verify_template
+  before_script:
+    - curl -I https://nexus-external/repository/maven-public/org/projectlombok/lombok/1.18.22/lombok-1.18.22.pom
+  script:
+    - java -version
+    - gradle build -x test --info
+  only:
+    - merge_request
+
+# *************************************** unit tests
+
+unitTesting:
+  stage: verify
+  when: manual #todo after adding some
+
+  extends:
+    - .verify_template
+  needs: [ "build" ]
+  script:
+    - gradle test

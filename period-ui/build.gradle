@@ -1,0 +1,42 @@
+plugins {
+    id 'application'
+    id "com.github.johnrengelman.shadow"
+}
+
+dependencies {
+    implementation project(":all-projects-period")
+    implementation project(":core-ui")
+
+    implementation 'org.slf4j:slf4j-simple:1.7.36'
+    implementation('org.slf4j:slf4j-api:1.7.36')
+}
+
+application {
+    // Define the main class for the application.
+    mainClass = 'ru.psb.testit.metrics.PeriodUI'
+}
+
+shadowJar{
+    archiveVersion.set(rootProject.getVersion())
+    archiveFileName = "period-ui.jar"
+}
+
+task publish(overwrite: true)
+{
+    publishing {
+        publications {
+            maven(MavenPublication) {
+                artifact(shadowJar)
+            }
+        }
+        repositories {
+            maven {
+                url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+                credentials {
+                    username = MVN_USER
+                    password = MVN_PASS
+                }
+            }
+        }
+    }
+}

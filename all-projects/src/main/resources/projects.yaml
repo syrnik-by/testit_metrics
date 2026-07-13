@@ -1,0 +1,46 @@
+data:
+#  - manager: Язев Андрей
+#    projects:
+#      - "4630f5bf-d4d9-47cb-96da-8f8e201aa4ba" #, // НА
+#      - "133b0335-4ab3-44de-91fd-bb14c927574b" #,  //rs conn
+#      - "bdfc5ea9-62f0-4efc-8afe-7bde13f9f923" #, // етп
+#      - "d691c61b-3cc5-4232-8e0e-e7bef73c075a" #, // ебг
+#      - "ad21746f-123e-43cf-bffb-c0336a9b0232" #,  // lpo
+#      - "45ce2db8-a64e-4801-ade7-e0e9bbde28f0" #,  // factor esb
+#      - "bb1de195-39f0-4ece-ab3c-cbeb1cbf6005" #,  // ocrm crm рцб
+#      - "095d13a3-98ac-4b3a-aba6-35cfc1c4035c" #,  // lpo
+#      - "fabec190-612d-418a-863f-61b49a009a99" #,  // bki
+#      - "036935a8-8899-42a4-8c15-c4cd5e56d4fa" #,  //tezis
+#      - "5372053c-8a7c-4a2b-a40f-d3bf42c472fe" #, // diasoft
+#      - "7f7809bd-2fc7-46c3-a675-4e38f1760596" # // radius
+#  #  //   TODO //apim - пока нету
+#
+  - manager: Зайцева Анна
+    projects:
+#      - "982f1e4f-9090-4be5-b651-63e246a4741c" #, //desk arm
+#      - "969d5243-629b-41e7-ae5a-dec0c1789b30" #, //microserv ПСБ РБС
+#      - "2c161907-0961-4e8b-885a-abbb65d9e31e" #, //lki
+#      - "7b6abcd8-719f-456b-88ba-2b53460c134f" #  //mobile
+       - "a10c90c4-39d7-4ed1-8be6-d23a6a00a84d" # smb
+#
+# - manager: Викулов Игорь
+#   projects:
+#     - "52faec05-d509-43e0-8915-4337bc94efba" #,//corporate
+#     #- "440e8bde-aca9-4840-b5ed-6f131337058b" #, //izna //user permission denied
+#     - "d2b6cebf-bc27-4bad-9e61-bba99152e2b3" #, //izna ИЗ Расчеты и РЦ
+#      - "6b81fb15-bb9c-4605-b294-b7efe5d115dc" #, //well ДБО КОД
+#     - "b1f529e0-f926-4b7f-b1bb-a50cad0bf5d2" # //well ДБО КК
+#     - "9dacbc23-4d5c-4048-8db1-16387efed587" # ЕТП КБ
+      # - "c0e40938-3005-4f55-a8e1-190928d790a0" #, //goz //user permission denied
+      # - "c7b3f0f7-e70d-4527-a118-4fc2ba58e41d" # //goz //user permission denied
+# - manager: Каковкин Александр
+#   projects:
+#     #- "8b625b76-b14f-4381-b49c-cf80d09fc924" #, //user permission denied RKK 2.0 Core
+#     # - "72f494a5-20c8-456e-b96e-1e7a324a5ce4" #, //too long RKK 2.0 СПР
+#     #- "c5cb17ed-d54c-47c7-b84d-cb0b6a83d87c" #, //user permission denied
+#     #- "9447c337-6193-4ad2-81b2-ab9a2e172a3a" #, //user permission denied
+#     - "9f9b7c99-4aaf-4d8e-9684-c5f5c6cd9529" #
+#     - "b95d4054-3c62-4489-a489-ce3ee78db3a2" # КК ОПК
+#     - "0b4d7178-162a-40b5-bb97-d4eded7e0949" # ИЗ ЕО ОПК
+#     - "6e003298-ca25-4a1e-bc7c-97d3310dd230" # Транзакционный конвейер ОПК
+    #//    todo new-collection-system - пока нету
